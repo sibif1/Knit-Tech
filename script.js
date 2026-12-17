@@ -1,105 +1,79 @@
-// auto generated side menu from top header menu start
-var topHeaderMenu = $("header nav > ul.header-menu").clone();
-var sideMenu = $(".side-menu-wrap nav");
-sideMenu.append(topHeaderMenu);
-if ($(sideMenu).find(".sub-menu").length != 0) {
-  $(sideMenu)
-    .find(".sub-menu")
-    .parent()
-    .append('<i class="fas fa-chevron-right d-flex align-items-center"></i>');
-}
-// auto generated side menu from top header menu end
+// Knit-Tech site — no external libraries needed.
+(function () {
+  var ENQUIRY_EMAIL = "hitechtradefairtup@gmail.com";
+  var SHOW_START = new Date("2028-03-03T10:00:00+05:30");
 
-// close menu when clicked on menu link start
-// $('.side-menu-wrap nav > ul > li > a').on('click', function () {
-//   sideMenuCloseAction();
-// });
-// close menu when clicked on menu link end
-
-// open close sub menu of side menu start
-var sideMenuList = $(".side-menu-wrap nav > ul > li > i");
-$(sideMenuList).on("click", function () {
-  if (!$(this).siblings(".sub-menu").hasClass("d-block")) {
-    $(this).siblings(".sub-menu").addClass("d-block");
-  } else {
-    $(this).siblings(".sub-menu").removeClass("d-block");
+  // Mobile menu
+  var toggle = document.querySelector(".nav-toggle");
+  var menu = document.getElementById("nav-menu");
+  function setMenu(open) {
+    menu.classList.toggle("open", open);
+    toggle.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   }
-});
-// open close sub menu of side menu end
-
-// side menu close start
-$(".side-menu-close").on("click", function () {
-  if (!$(".side-menu-close").hasClass("closed")) {
-    $(".side-menu-close").addClass("closed");
-  } else {
-    $(".side-menu-close").removeClass("closed");
-  }
-});
-// side menu close end
-
-// auto append overlay to body start
-$(".wrapper").append('<div class="custom-overlay h-100 w-100"></div>');
-// auto append overlay to body end
-
-// open side menu when clicked on menu button start
-$(".side-menu-close").on("click", function () {
-  if (
-    !$(".side-menu-wrap").hasClass("opened") &&
-    !$(".custom-overlay").hasClass("show")
-  ) {
-    $(".side-menu-wrap").addClass("opened");
-    $(".custom-overlay").addClass("show");
-  } else {
-    $(".side-menu-wrap").removeClass("opened");
-    $(".custom-overlay").removeClass("show");
-  }
-});
-// open side menu when clicked on menu button end
-
-// close side menu when clicked on overlay start
-$(".custom-overlay").on("click", function () {
-  sideMenuCloseAction();
-});
-// close side menu when clicked on overlay end
-
-// close side menu when swiped start
-var isDragging = false,
-  initialOffset = 0,
-  finalOffset = 0;
-$(".side-menu-wrap")
-  .mousedown(function (e) {
-    isDragging = false;
-    initialOffset = e.offsetX;
-  })
-  .mousemove(function () {
-    isDragging = true;
-  })
-  .mouseup(function (e) {
-    var wasDragging = isDragging;
-    isDragging = false;
-    finalOffset = e.offsetX;
-    if (wasDragging) {
-      if (initialOffset > finalOffset) {
-        sideMenuCloseAction();
-      }
-    }
+  toggle.addEventListener("click", function () {
+    setMenu(!menu.classList.contains("open"));
   });
-// close side menu when swiped end
+  menu.addEventListener("click", function (e) {
+    if (e.target.tagName === "A") setMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setMenu(false);
+  });
 
-function sideMenuCloseAction() {
-  $(".side-menu-wrap").addClass("open");
-  $(".wrapper").addClass("freeze");
-  $(".custom-overlay").removeClass("show");
-  $(".side-menu-wrap").removeClass("opened");
-  $(".side-menu-close").removeClass("closed");
-  $(sideMenuList).siblings(".sub-menu").removeClass("d-block");
-}
-// close side menu when clicked on overlay end
+  // Header shadow once scrolled
+  var header = document.querySelector(".site-header");
+  function onScroll() { header.classList.toggle("scrolled", window.scrollY > 10); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
-// close side menu over 992px start
-$(window).on("resize", function () {
-  if ($(window).width() >= 992) {
-    sideMenuCloseAction();
+  // Countdown
+  var cd = document.getElementById("countdown");
+  function tick() {
+    var ms = SHOW_START - new Date();
+    if (ms <= 0) { cd.innerHTML = "<p class='live'>Knit-Tech 2028 is on now. See you at the show!</p>"; return; }
+    var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+    cd.querySelector('[data-unit="days"]').textContent = d;
+    cd.querySelector('[data-unit="hours"]').textContent = String(h).padStart(2, "0");
+    cd.querySelector('[data-unit="mins"]').textContent = String(m).padStart(2, "0");
+    setTimeout(tick, 30000);
   }
-});
-// close side menu over 992px end
+  tick();
+
+  // Category carousel arrows (native scroll-snap underneath)
+  var track = document.getElementById("category-carousel");
+  document.querySelectorAll(".carousel-controls .arrow").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var card = track.querySelector(".card");
+      var step = card ? card.getBoundingClientRect().width + 20 : 300;
+      track.scrollBy({ left: step * Number(btn.dataset.dir), behavior: "smooth" });
+    });
+  });
+
+  // Enquiry form -> pre-filled email
+  var form = document.getElementById("enquiry-form");
+  var err = document.getElementById("form-error");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    var missing = ["company", "name", "phone", "email"].filter(function (k) { return !f[k].value.trim(); });
+    if (missing.length) { err.textContent = "Please fill in company, name, phone and email."; f[missing[0]].focus(); return; }
+    if (!f.email.checkValidity()) { err.textContent = "Please enter a valid email address."; f.email.focus(); return; }
+    err.textContent = "";
+    var subject = "Knit-Tech 2028 enquiry (" + f.role.value + "): " + f.company.value.trim();
+    var body = [
+      "Company: " + f.company.value.trim(),
+      "Contact: " + f.name.value.trim(),
+      "Phone: " + f.phone.value.trim(),
+      "Email: " + f.email.value.trim(),
+      "I am a: " + f.role.value,
+      "Category: " + f.category.value,
+      "",
+      f.message.value.trim()
+    ].join("\n");
+    window.location.href = "mailto:" + ENQUIRY_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+})();
