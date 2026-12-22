@@ -16,9 +16,8 @@ FAQ, travel, gallery and legal pages.
 - Working branch: `main`. **PR #1** (https://github.com/sibif1/Knit-Tech/pull/1) was merged on 20 Dec 2026,
   so `main` holds the 2028 rebuild, not the old 2023 draft.
 - This repo is not deployed anywhere that we know of.
-- None of the owner's GitHub repos looks like the live site's source (checked by repo name only).
-  The v1.11.0 zip is a patch, not the site: 4 changed files (`package.json`, `CHANGELOG.md`, `data/offices.ts`,
-  `app/contact/page.tsx`). The full source is still missing; the Amplify console should show which repo it builds from.
+- The live site's full source is the private repo `sibif1/knit-tech-2028`, branch `main` (v1.11.0, commit `59bdcc7`).
+  Amplify builds from that branch, so treat any push to its `main` as going live.
 - The page is a full rebuild for the **19th edition, 3–6 March 2028**, at the Hi-Tech Tirupur
   Exhibition Centre, Poondi Ring Road, T.M. Poondi, Tirupur 641652.
 
@@ -54,17 +53,15 @@ Gallery (2026 photos + older ones) + highlights video → Book a Stall form → 
 - **Enquiry form:** the live site's form has a backend (per project notes); this repo's form is `mailto:` only.
 
 ## Open questions for the owner
-1. Where is the FULL source of the live site? Check the connected repository in the AWS Amplify console,
-   or find the folder the patch zips were copied into. The v1.11.0 zip is not enough.
+1. (Answered 22 Dec: the source is `sibif1/knit-tech-2028`.)
 2. Is 95005 87761 a current Knit-Tech number? It is not on the live Contact page.
 3. Which year is `videos/Knit-Tech-2019-intro.mp4`? The file name says 2019 but the poster shows
    the 2024 logo, so it's labelled just "Knit-Tech highlights".
 
 ## Next steps
-1. Find the live site's full source. If it isn't already in a repo, put it on GitHub in a **private** one
-   (this one is public).
-2. Live site: make Home and Downloads open the same floor plan PDF. Home opens the one labelled
-   29 Aug 2026; Downloads opens the one labelled 7 Sept 2026.
+1. Live-site work happens in `sibif1/knit-tech-2028`, on a branch, with the owner's approval before merging.
+2. Live site: Home still shows the 29 Aug 2026 floor plan while Downloads shows 7 Sept 2026. Home is a static page
+   set to refresh every 60 seconds, but on the live host it doesn't. Proposed fix: render Home per request, as Downloads does.
 3. Owner marks Do / Skip / Discuss on the live-site change list (A1-E10, audited 8 Nov 2026). It is in the
    Knit-Tech Claude project as `claude/knittech-website-change-list-v1.0.md`.
 4. Only if this spare page will be used: switch it to the live email, social links and 2028 PDFs,
@@ -77,6 +74,11 @@ Gallery (2026 photos + older ones) + highlights video → Book a Stall form → 
 - `handoff:handoff` to refresh this file at the end of a long session
 
 ## Work log (newest first)
+### 22 Dec 2026: found the live site's source
+- Read `sibif1/knit-tech-2028` (no changes made there) and found why Home's floor plan is out of date.
+- **Verified:** a local copy installs, type-checks and builds; live Home and Downloads rechecked.
+- **Not verified:** why the 60-second refresh fails on Amplify.
+
 ### 22 Dec 2026: checked the v1.11.0 zip
 - It holds only 4 changed files, so it can't be built or used as the site's source. Handoff wording corrected.
 
